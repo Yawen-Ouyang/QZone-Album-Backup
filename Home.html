@@ -1,0 +1,72 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>空间相册备份</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#1b303b;font:14px/1.6 'Microsoft YaHei UI',sans-serif;user-select:none}main{max-width:1280px;margin:auto;padding:26px 34px 20px;display:flex;flex-direction:column;gap:18px;height:100vh;min-height:595px}
+header,.flex,.row,.bar,footer,button{display:flex;align-items:center;gap:12px}
+h1{font-size:24px;letter-spacing:.4px;line-height:1.45;margin:0 0 2px}p{margin:0;color:#607483;font-size:13px}.icon{width:48px;height:48px;flex-shrink:0}
+button{font:600 14px 'Microsoft YaHei UI';background:white;border:1px solid #d3dee3;border-radius:8px;padding:0 17px;height:38px;color:#203c48;cursor:pointer;justify-content:center;white-space:nowrap}button:hover{background:#e7f5f4}button:disabled{opacity:.5;cursor:default}button.primary{background:#007868;color:white;border-color:#007868}button.primary:hover{background:#006356}button.stop{color:#a44013;border-color:#f1c3af}button[hidden]{display:none}
+.fill{flex:1;min-width:0}.panel{border:1px solid #dae4e8;background:white;border-radius:13px;box-shadow:0 2px 5px #10253004;overflow:hidden}.row{padding:14px 18px}.row b{font-size:13px}.path{font-family:'Segoe UI','Microsoft YaHei UI';color:#405968;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:text;direction:rtl;text-align:left}.path bdi{direction:ltr}.stats{display:grid;grid-template-columns:repeat(5,1fr);padding:15px 0;background:#e4f3f0;border-top:1px solid #d9ebe8;color:#405f60;font-size:13px}.stats div{padding-left:23px;border-left:1px solid #cddfdf}.stats div:first-child{border:0}.stats strong{display:block;font:600 26px/1.25 'Segoe UI';font-variant-numeric:tabular-nums;color:#103e40}
+.bar{padding:12px 18px;border-bottom:1px solid #ebeff2}.bar b{font-size:15px}.bar p{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+section.list{min-height:140px;flex:1;display:flex;flex-direction:column}.scroll{flex:1;overflow:auto;position:relative}table{width:100%;border-spacing:0;font-size:13px;text-align:left;table-layout:fixed}td,th{padding:10px 19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}th{position:sticky;top:0;background:#f7f9fb;color:#5d727f;font-weight:500;z-index:1}td{border-top:1px solid #eef2f4}td:nth-child(2),td:nth-child(3),th:nth-child(2),th:nth-child(3){text-align:right;font-variant-numeric:tabular-nums;width:17%}td:last-child,th:last-child{width:24%}tr.active{background:#f0fbf7;color:#047565}.warn,.stats strong.warn{color:#b24b0c}#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:16px;gap:6px}#empty svg{margin:auto auto 4px}#empty[hidden]{display:none}footer{min-height:52px}footer b{font-size:14px;display:block;overflow-wrap:anywhere}footer button{height:44px;padding:0 24px}#login{color:#006b5c}.line{height:4px;background:#e6ebef}.line span{display:block;width:0;background:#079782;height:100%;transition:width .2s}
+@media(max-height:680px){main{padding:14px 22px;gap:12px;min-height:515px}.stats{padding:9px 0}.row{padding:10px 16px}#empty svg{display:none}}
+</style>
+<main>
+<header>
+<svg class="icon" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#007868"/><rect x="10" y="11" width="27" height="24" rx="4" stroke="white" stroke-width="2.4" fill="none"/><circle cx="18" cy="19" r="3" fill="#ffda89"/><path d="m11 31 8-6 5 4 7-10 6 7v6a3 3 0 0 1-3 3H14Z" fill="#a0e6cf"/><circle cx="36" cy="35" r="10" fill="#073e3b"/><path d="M36 29v10m-4-4 4 4 4-4" stroke="white" stroke-width="2" fill="none"/></svg>
+<div class="fill"><h1>QQ 空间相册备份</h1><p id="account">在 QQ 空间官方页面登录，仅备份自己的相册</p></div>
+<button id="login">登录 QQ 空间</button>
+</header>
+<section class="panel">
+<div class="row"><b>保存位置</b><div class="path fill"><bdi id="path"></bdi></div><button id="choose">更改目录</button><button id="open" disabled>打开文件夹</button></div>
+<div class="stats"><div>相册<strong id="albums">—</strong></div><div>新保存<strong id="saved">0</strong></div><div>已校验跳过<strong id="skipped">0</strong></div><div>非原图<strong id="fallback">0</strong></div><div>失败或待核对<strong id="problems">0</strong></div></div>
+</section>
+<section class="panel list">
+<div class="bar"><b>全部相册</b><p class="fill" id="summary">照片和视频按相册分别存放</p><button id="report" hidden>定位清单</button></div>
+<div class="scroll" id="scroller">
+<div id="empty"><svg width="88" height="66" viewBox="0 0 88 66"><path fill="#c5e4dd" d="M10 15q0-5 5-5h20l7 8h31q5 0 5 5v32H10Z"/><rect width="41" height="35" x="28" y="6" rx="4" fill="white" stroke="#519a91" stroke-width="2" transform="rotate(9 48 24)"/><circle cx="56" cy="17" r="4" fill="#efb547"/><path d="m31 29 11-11 19 16" fill="#96d4c3"/><path fill="#249986" d="M6 30q-1-4 4-4h68q5 0 4 4l-5 26q-1 4-5 4H16q-4 0-5-4Z"/></svg><b>登录后，先核对相册数量</b><p>点击右上角「登录 QQ 空间」，用手机 QQ 扫码确认。</p></div>
+<table id="list" hidden><thead><tr><th>相册名称</th><th>项目数</th><th>已处理</th><th>状态</th></tr></thead><tbody id="body"></tbody></table></div>
+<div class="line"><span id="line"></span></div>
+</section>
+<footer><div class="fill"><b id="status">等待登录</b><p id="hint">优先获取原图，保留文件自带的拍摄信息。再次备份可校验已有文件。</p></div><button id="start" class="primary" disabled>备份全部相册</button><button id="stop" class="stop" hidden>停止备份</button></footer>
+</main>
+<script>
+const $=k=>document.getElementById(k), put=(k,s)=>$(k).textContent=s;
+const send=k=>window.chrome.webview.postMessage(k);
+let busy=false,ready=false,active=-1;
+for(const k of ['login','choose','open','start','stop','report']) $(k).onclick=()=>send(k);
+function state(m){
+ if(m.type==='path'){$('path').title=m.path;put('path',m.path);$('open').disabled=!m.exists}
+ if(m.type==='albums'){
+   ready=m.list.length>0;active=-1;$('empty').hidden=ready;$('list').hidden=!ready;$('report').hidden=true;
+   put('albums',m.list.length);put('account','当前账号  '+m.user+'   ·   仅备份本账号的相册');put('login','重新登录 / 刷新');
+   $('body').replaceChildren();let sum=0,known=true;
+   m.list.forEach(a=>{let row=$('body').insertRow();for(let v of [a.Name||'未命名',a.Total<0?'—':a.Total,0,'等待备份'])row.insertCell().textContent=v;
+   row.cells[0].title=a.Name;sum+=Math.max(0,a.Total);if(a.Total<0)known=false});
+   put('summary',known?'共 '+sum.toLocaleString()+' 项，含照片和视频':'部分相册未提供项目数');
+   for(let k of ['saved','skipped','fallback','problems'])put(k,0);
+   $('line').style.width='0%';
+ }
+ if(m.type==='progress'){
+   for(let k of ['saved','skipped','fallback','problems'])put(k,m[k]);
+   $('problems').classList.toggle('warn',m.problems>0);
+   const rows=$('body').rows,r=rows[m.number];if(!r)return;
+   if(active!==m.number){if(rows[active])rows[active].className='';active=m.number;r.className='active';r.scrollIntoView({block:'nearest'})}
+   r.cells[1].textContent=m.total<0?'—':m.total;r.cells[2].textContent=m.count;r.cells[3].textContent=m.status;
+   r.cells[3].className=m.bad?'warn':'';
+   $('line').style.width=(100*(m.number+(m.total>0?Math.min(1,m.count/m.total):0))/rows.length)+'%';
+   put('status','第 '+(m.number+1)+' / '+rows.length+' 个相册   ·   已读取 '+m.read+' 项');
+ }
+ if(m.type==='status'){
+   busy=m.busy;put('status',m.text);put('hint',m.hint);$('status').className=m.warn?'warn':'';
+   $('login').disabled=$('choose').disabled=busy;$('start').hidden=busy;
+   $('stop').hidden=!busy;$('stop').disabled=false;$('start').disabled=!ready;
+   $('report').hidden=!m.report;
+   if(m.done)$('line').style.width='100%';
+   if(busy&&ready){for(const r of $('body').rows){r.className='';r.cells[2].textContent='0';r.cells[3].textContent='等待备份'}active=-1}
+ }
+}
+window.chrome.webview.addEventListener('message',e=>state(e.data));send('ready');
+</script></html>
